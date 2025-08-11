@@ -1,0 +1,60 @@
+{% extends 'default.html' %}
+{% load censor %}
+
+{% block title %}Поиск новостей - Новостной портал{% endblock %}
+
+{% block content %}
+<h2>Поиск новостей</h2>
+
+<div class="search-form">
+    <form method="get" class="filter-form">
+        {{ filter.form.as_p }}
+        <button type="submit" class="search-btn">Поиск</button>
+        <a href="{% url 'news:news_search' %}" class="clear-btn">Очистить</a>
+    </form>
+</div>
+
+<div class="search-results">
+    {% if has_search_params %}
+        <h3>Результаты поиска ({{ posts|length }})</h3>
+        
+        {% if posts %}
+            {% for post in posts %}
+            <div class="post-item">
+                <h3>
+                    <a href="{% url 'news:news_detail' post.pk %}" class="post-link">
+                        {{ post.title|censor }}
+                    </a>
+                </h3>
+                <div class="post-meta">
+                    <strong>Автор:</strong> {{ post.author.user.username }} | 
+                    <strong>Дата:</strong> {{ post.date_created|date:"d.m.Y H:i" }} | 
+                    <strong>Тип:</strong> {{ post.get_post_type_display }} | 
+                    <strong>Рейтинг:</strong> {{ post.rating }}
+                </div>
+                <div class="post-content">
+                    {{ post.preview|censor }}
+                </div>
+                {% if post.categories.all %}
+                <div class="post-categories">
+                    <strong>Категории:</strong>
+                    {% for category in post.categories.all %}
+                        <span class="category-tag">{{ category.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>По вашему запросу ничего не найдено.</p>
+        {% endif %}
+    {% else %}
+        <h3>Введите критерии поиска</h3>
+        <p>Используйте форму выше для поиска новостей по названию, автору или дате.</p>
+    {% endif %}
+</div>
+
+<div class="search-actions">
+    <a href="{% url 'news:news_list' %}" class="post-link">← Вернуться к списку новостей</a>
+</div>
+{% endblock %}

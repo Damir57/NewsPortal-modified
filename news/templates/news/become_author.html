@@ -1,0 +1,33 @@
+{% extends 'default.html' %}
+
+{% block title %}Стать автором{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Стать автором</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-center">
+                        Хотите стать автором и создавать новости и статьи? 
+                        Нажмите кнопку ниже, чтобы присоединиться к группе авторов.
+                    </p>
+                    <form method="post" class="text-center">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Стать автором
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

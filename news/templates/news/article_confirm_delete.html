@@ -1,0 +1,23 @@
+{% extends 'default.html' %}
+
+{% block title %}Удаление статьи - Новостной портал{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <h2>Удаление статьи</h2>
+    
+    <div class="delete-warning">
+        <p><strong>Внимание!</strong> Вы собираетесь удалить статью:</p>
+        <h3>{{ object.title }}</h3>
+        <p>Это действие нельзя отменить.</p>
+    </div>
+    
+    <form method="post" class="delete-form">
+        {% csrf_token %}
+        <div class="delete-actions">
+            <button type="submit" class="delete-btn">Да, удалить</button>
+            <a href="{% url 'news:news_list' %}" class="cancel-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

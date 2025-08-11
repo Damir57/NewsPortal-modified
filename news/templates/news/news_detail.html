@@ -1,0 +1,399 @@
+{% extends 'default.html' %}
+{% load censor %}
+{% load comment_extras %}
+
+{% block title %}{{ post.title|censor }} - Новостной портал{% endblock %}
+
+{% block content %}
+<div class="post-detail">
+    {% load cache %}
+    {% cache 300 post_content post.id post.date_created.timestamp %}
+    <h1>{{ post.title|censor }}</h1>
+    
+    <div class="post-meta">
+        <strong>Автор:</strong> {{ post.author.user.username }} | 
+        <strong>Дата:</strong> {{ post.date_created|date:"d.m.Y H:i" }} | 
+        <strong>Тип:</strong> {{ post.get_post_type_display }} | 
+        <strong>Рейтинг:</strong> {{ post.rating }}
+    </div>
+    
+    {% if post.categories.all %}
+    <div class="post-categories">
+        <strong>Категории:</strong>
+        {% for category in post.categories.all %}
+            <span class="category-tag">{{ category.name }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="post-content">
+        {{ post.text|censor|linebreaks }}
+    </div>
+    {% endcache %}
+    
+    <!-- Секция оценки поста -->
+    <div class="post-rating">
+        {% if user.is_authenticated and user != post.author.user %}
+            <button class="rating-btn post-like-btn {% if post|post_user_rating:user == 1 %}active{% endif %}" data-post-id="{{ post.id }}" data-rating="like">
+                👍 <span class="post-likes-count">{{ post|post_likes_count }}</span>
+            </button>
+            <button class="rating-btn post-dislike-btn {% if post|post_user_rating:user == -1 %}active{% endif %}" data-post-id="{{ post.id }}" data-rating="dislike">
+                👎 <span class="post-dislikes-count">{{ post|post_dislikes_count }}</span>
+            </button>
+        {% else %}
+            <span class="rating-display">
+                👍 <span class="post-likes-count">{{ post|post_likes_count }}</span>
+                👎 <span class="post-dislikes-count">{{ post|post_dislikes_count }}</span>
+            </span>
+        {% endif %}
+    </div>
+    
+    <div class="post-actions">
+        <a href="{% url 'news:news_list' %}" class="post-link">← Вернуться к списку новостей</a>
+        
+        {% load group_tags %}
+        {% if user.is_authenticated and user|has_group:'authors' and post.author.user == user %}
+            {% if post.post_type == 'news' %}
+                <a href="{% url 'news:news_edit' post.pk %}" class="edit-btn">Редактировать</a>
+                <a href="{% url 'news:news_delete' post.pk %}" class="delete-btn">Удалить</a>
+            {% elif post.post_type == 'article' %}
+                <a href="{% url 'news:article_edit' post.pk %}" class="edit-btn">Редактировать</a>
+                <a href="{% url 'news:article_delete' post.pk %}" class="delete-btn">Удалить</a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Секция комментариев -->
+<div class="comments-section">
+    <h3>Комментарии ({{ comments.count }})</h3>
+    
+    {% if comments %}
+        <div class="comments-list">
+            {% for comment in comments %}
+                <div class="comment" data-comment-id="{{ comment.id }}">
+                    <div class="comment-header">
+                        <strong>{{ comment.user.username }}</strong>
+                        <span class="comment-date">{{ comment.date_created|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <div class="comment-text">
+                        {{ comment.text|censor|linebreaks }}
+                    </div>
+                    <div class="comment-actions">
+                         {% if user.is_authenticated and user != comment.user %}
+                             <button class="rating-btn like-btn {% if comment|user_rating:user == 1 %}active{% endif %}" data-comment-id="{{ comment.id }}" data-rating="like">
+                                 👍 <span class="likes-count">{{ comment|likes_count }}</span>
+                             </button>
+                             <button class="rating-btn dislike-btn {% if comment|user_rating:user == -1 %}active{% endif %}" data-comment-id="{{ comment.id }}" data-rating="dislike">
+                                 👎 <span class="dislikes-count">{{ comment|dislikes_count }}</span>
+                             </button>
+                         {% else %}
+                             <span class="rating-display">
+                                 👍 <span class="likes-count">{{ comment|likes_count }}</span>
+                                 👎 <span class="dislikes-count">{{ comment|dislikes_count }}</span>
+                             </span>
+                         {% endif %}
+                     </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="no-comments">Комментариев пока нет. Будьте первым!</p>
+    {% endif %}
+</div>
+
+<!-- Форма добавления комментария -->
+{% if user.is_authenticated %}
+<div class="comment-form-section">
+    <h4>Добавить комментарий</h4>
+    <form method="post" class="comment-form">
+        {% csrf_token %}
+        <div class="form-group">
+            {{ comment_form.text.label_tag }}
+            {{ comment_form.text }}
+        </div>
+        <button type="submit" class="submit-btn">Отправить комментарий</button>
+    </form>
+</div>
+{% else %}
+<div class="login-prompt">
+    <p>Чтобы оставить комментарий, <a href="{% url 'account_login' %}">войдите в систему</a> или <a href="{% url 'account_signup' %}">зарегистрируйтесь</a>.</p>
+</div>
+{% endif %}
+
+<style>
+.post-rating {
+    margin: 20px 0;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #e9ecef;
+}
+
+.comments-section {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.comments-section h3 {
+    color: #35424a;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e8491d;
+    padding-bottom: 10px;
+}
+
+.comment {
+    background-color: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border-left: 4px solid #e8491d;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+}
+
+.comment-header strong {
+    color: #35424a;
+}
+
+.comment-date {
+    color: #666;
+}
+
+.comment-text {
+    color: #333;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.rating-btn {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+}
+
+.rating-btn:hover {
+    background-color: #f0f0f0;
+}
+
+.like-btn.active {
+    background-color: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.dislike-btn.active {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.rating-display {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.no-comments {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+}
+
+.comment-form-section {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.comment-form-section h4 {
+    color: #35424a;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e8491d;
+    padding-bottom: 10px;
+}
+
+.comment-form .form-group {
+    margin-bottom: 15px;
+}
+
+.comment-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #35424a;
+}
+
+.comment-form textarea,
+.comment-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.comment-form textarea:focus,
+.comment-form select:focus {
+    outline: none;
+    border-color: #e8491d;
+    box-shadow: 0 0 5px rgba(232, 73, 29, 0.3);
+}
+
+.submit-btn {
+    background-color: #e8491d;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+.submit-btn:hover {
+    background-color: #d63916;
+}
+
+.login-prompt {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.login-prompt a {
+    color: #e8491d;
+    text-decoration: none;
+}
+
+.login-prompt a:hover {
+    text-decoration: underline;
+}
+</style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработка кликов по кнопкам оценки комментариев
+            document.querySelectorAll('.rating-btn[data-comment-id]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const commentId = this.dataset.commentId;
+                    const rating = this.dataset.rating;
+                    
+                    fetch(`/news/comment/${commentId}/rate/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: `rating=${rating}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Обновляем счетчики
+                            const comment = document.querySelector(`[data-comment-id="${commentId}"]`);
+                            comment.querySelector('.likes-count').textContent = data.likes_count;
+                            comment.querySelector('.dislikes-count').textContent = data.dislikes_count;
+                            
+                            // Обновляем активные кнопки
+                            const likeBtn = comment.querySelector('.like-btn');
+                            const dislikeBtn = comment.querySelector('.dislike-btn');
+                            
+                            likeBtn.classList.remove('active');
+                            dislikeBtn.classList.remove('active');
+                            
+                            if (data.user_rating === 1) {
+                                likeBtn.classList.add('active');
+                            } else if (data.user_rating === -1) {
+                                dislikeBtn.classList.add('active');
+                            }
+                        } else {
+                            alert(data.error || 'Произошла ошибка');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Произошла ошибка при обработке запроса');
+                    });
+                });
+            });
+            
+            // Обработка кликов по кнопкам оценки постов
+            document.querySelectorAll('.rating-btn[data-post-id]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const postId = this.dataset.postId;
+                    const rating = this.dataset.rating;
+                    
+                    fetch(`/news/post/${postId}/rate/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: `rating=${rating}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Обновляем счетчики
+                            document.querySelector('.post-likes-count').textContent = data.likes_count;
+                            document.querySelector('.post-dislikes-count').textContent = data.dislikes_count;
+                            
+                            // Обновляем активные кнопки
+                            const likeBtn = document.querySelector('.post-like-btn');
+                            const dislikeBtn = document.querySelector('.post-dislike-btn');
+                            
+                            if (likeBtn) likeBtn.classList.remove('active');
+                            if (dislikeBtn) dislikeBtn.classList.remove('active');
+                            
+                            if (data.user_rating === 1 && likeBtn) {
+                                likeBtn.classList.add('active');
+                            } else if (data.user_rating === -1 && dislikeBtn) {
+                                dislikeBtn.classList.add('active');
+                            }
+                        } else {
+                            alert(data.error || 'Произошла ошибка');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Произошла ошибка при обработке запроса');
+                    });
+                });
+            });
+        });
+    </script>
+{% endblock %}

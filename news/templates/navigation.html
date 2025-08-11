@@ -1,0 +1,23 @@
+{% load group_tags %}
+<ul>
+    <li><a href="{% url 'news:news_list' %}">Новости</a></li>
+    <li><a href="{% url 'news:news_search' %}">Поиск</a></li>
+    {% if user.is_authenticated %}
+        {% if user|has_group:'authors' %}
+            <li><a href="{% url 'news:news_create' %}">Создать новость</a></li>
+            <li><a href="{% url 'news:article_create' %}">Создать статью</a></li>
+        {% endif %}
+        <li><a href="/admin/">Админ панель</a></li>
+        <li>Привет, {{ user.username }}!</li>
+        
+        <!-- Проверяем группы для кнопки "Стать автором" -->
+        {% if user|is_common_only %}
+            <li><a href="{% url 'news:become_author' %}" class="become-author-btn">Стать автором</a></li>
+        {% endif %}
+        
+        <li><a href="{% url 'account_logout' %}">Выйти</a></li>
+    {% else %}
+        <li><a href="{% url 'account_login' %}">Войти</a></li>
+        <li><a href="{% url 'account_signup' %}">Регистрация</a></li>
+    {% endif %}
+</ul>

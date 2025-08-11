@@ -1,0 +1,16 @@
+2025-08-11 01:47:41 INFO test_logging_system Попытка входа с неверным паролем
+2025-08-11 01:47:41 WARNING test_logging_system Подозрительная активность обнаружена
+2025-08-11 01:47:41 ERROR test_logging_system Попытка SQL инъекции заблокирована
+2025-08-11 01:48:34 INFO test_logging_system Попытка входа с неверным паролем
+2025-08-11 01:48:34 WARNING test_logging_system Подозрительная активность обнаружена
+2025-08-11 01:48:34 ERROR test_logging_system Попытка SQL инъекции заблокирована
+2025-08-11 01:55:47 DEBUG final_logging_demo Попытка входа пользователя
+2025-08-11 01:55:47 INFO final_logging_demo Успешная аутентификация
+2025-08-11 01:55:47 WARNING final_logging_demo Подозрительная активность
+2025-08-11 01:55:47 ERROR final_logging_demo Нарушение безопасности
+2025-08-11 01:55:47 ERROR final_logging_demo Security: Ошибка доступа к данным
+Traceback (most recent call last):
+  File "C:\Users\Damir\PycharmProjects\Project_NewsPortal\NewsPortal\final_logging_demo.py", line 114, in main
+    value = test_dict['nonexistent_key']
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+KeyError: 'nonexistent_key'

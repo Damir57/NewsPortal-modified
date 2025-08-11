@@ -1,0 +1,69 @@
+{% extends 'default.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Редактирование новости - Новостной портал
+    {% else %}
+        Создание новости - Новостной портал
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>
+        {% if form.instance.pk %}
+            Редактирование новости
+        {% else %}
+            Создание новости
+        {% endif %}
+    </h2>
+    
+    <form method="post" class="post-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+        <div class="error-message">
+            <p>Пожалуйста, исправьте ошибки в форме:</p>
+            {{ form.errors }}
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }}:</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="field-error">{{ form.title.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.text.id_for_label }}">{{ form.text.label }}:</label>
+            {{ form.text }}
+            {% if form.text.errors %}
+                <div class="field-error">{{ form.text.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label>{{ form.categories.label }}:</label>
+            <div class="categories-container">
+                {{ form.categories }}
+            </div>
+            {% if form.categories.errors %}
+                <div class="field-error">{{ form.categories.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                {% if form.instance.pk %}
+                    Сохранить изменения
+                {% else %}
+                    Создать новость
+                {% endif %}
+            </button>
+            <a href="{% url 'news:news_list' %}" class="cancel-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

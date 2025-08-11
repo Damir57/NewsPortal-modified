@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Новостной портал{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+        }
+        header {
+            background: #35424a;
+            color: white;
+            padding: 20px 0;
+            border-bottom: 3px solid #e8491d;
+        }
+        header h1 {
+            margin: 0;
+            padding: 0 20px;
+        }
+        nav {
+            background: #333;
+            color: white;
+            padding: 10px 0;
+        }
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        nav ul li {
+            display: inline;
+            margin-right: 20px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+        }
+        nav ul li a:hover {
+            color: #e8491d;
+        }
+        .nav-right {
+            float: right;
+        }
+        .nav-right ul li {
+            margin-left: 20px;
+            margin-right: 0;
+        }
+        .become-author-btn {
+            background: #28a745;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+        .become-author-btn:hover {
+            background: #218838;
+        }
+        main {
+            padding: 20px;
+            background: white;
+            min-height: 400px;
+        }
+        footer {
+            background: #35424a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .post-item {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+        .post-item h3 {
+            margin: 0 0 10px 0;
+        }
+        .post-meta {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .post-link {
+            color: #e8491d;
+            text-decoration: none;
+        }
+        .post-link:hover {
+            text-decoration: underline;
+        }
+        .post-content {
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+        .post-categories {
+            margin: 10px 0;
+        }
+        .category-tag {
+            background: #e8491d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+        .news-count {
+            background: #e8491d;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+        
+        /* Пагинация */
+        .pagination {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .page-link, .current-page {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 0 4px;
+            text-decoration: none;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .page-link:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .current-page {
+            background-color: #e8491d;
+            color: white;
+            border-color: #e8491d;
+        }
+        
+        /* Формы */
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .post-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        
+        .categories-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: white;
+        }
+        
+        .form-check-input {
+            margin-right: 8px;
+        }
+        
+        .form-actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .submit-btn, .cancel-btn, .delete-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 0 10px;
+            text-decoration: none;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+        
+        .cancel-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .cancel-btn:hover {
+            background-color: #5a6268;
+        }
+        
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        
+        /* Поиск */
+        .search-form {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .filter-form p {
+            margin: 10px 0;
+        }
+        
+        .search-btn, .clear-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 0 5px;
+            text-decoration: none;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .search-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .search-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .clear-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background-color: #5a6268;
+        }
+        
+        /* Удаление */
+        .delete-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .delete-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .delete-warning h3 {
+            color: #856404;
+            margin: 10px 0;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .field-error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        /* Кнопки действий */
+        .post-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .edit-btn, .delete-btn {
+            display: inline-block;
+            padding: 5px 12px;
+            margin-right: 10px;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .edit-btn {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .edit-btn:hover {
+            background-color: #e0a800;
+        }
+        
+        /* Сообщения */
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 3px;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        /* Кнопки подписки */
+        .subscribe-btn, .unsubscribe-btn {
+            display: inline-block;
+            padding: 2px 8px;
+            margin-left: 5px;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .subscribe-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .subscribe-btn:hover {
+            background-color: #218838;
+        }
+        
+        .unsubscribe-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .unsubscribe-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Новостной портал</h1>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="container">
+            {% load cache %}
+            {% cache 300 navigation user.id user.groups.all %}
+                {% include 'navigation.html' %}
+            {% endcache %}
+        </div>
+    </nav>
+    
+    <main>
+        <div class="container">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Новостной портал. Задание для SkillFactory.</p>
+        </div>
+    </footer>
+</body>
+</html>

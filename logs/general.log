@@ -1,0 +1,13 @@
+2025-08-11 01:48:33 INFO test_logging_system INFO сообщение от django логгера
+2025-08-11 01:48:33 WARNING test_logging_system WARNING сообщение от django логгера
+2025-08-11 01:48:33 ERROR test_logging_system ERROR сообщение от django логгера
+2025-08-11 01:48:33 CRITICAL test_logging_system CRITICAL сообщение от django логгера
+2025-08-11 01:48:34 INFO test_logging_system Создана новая новость
+2025-08-11 01:48:34 WARNING test_logging_system Превышен лимит новостей для пользователя
+2025-08-11 01:48:34 ERROR test_logging_system Ошибка при сохранении новости
+2025-08-11 01:48:34 ERROR test_logging_system Произошла ошибка деления на ноль
+Traceback (most recent call last):
+  File "C:\Users\Damir\PycharmProjects\Project_NewsPortal\NewsPortal\test_logging_system.py", line 85, in test_logging_system
+    result = 1 / 0
+             ~~^~~
+ZeroDivisionError: division by zero

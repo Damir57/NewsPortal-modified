@@ -1,0 +1,90 @@
+{% extends 'default.html' %}
+{% load censor %}
+
+{% block title %}Список новостей - Новостной портал{% endblock %}
+
+{% block content %}
+<h2>Все новости и статьи</h2>
+
+{% if posts %}
+    {% load cache %}
+    {% for post in posts %}
+    {% cache 300 post_detail post.id post.date_created.timestamp user.id %}
+    <div class="post-item">
+        <h3>
+            <a href="{% url 'news:news_detail' post.pk %}" class="post-link">
+                {{ post.title|censor }}
+            </a>
+        </h3>
+        <div class="post-meta">
+            <strong>Автор:</strong> {{ post.author.user.username }} | 
+            <strong>Дата:</strong> {{ post.date_created|date:"d.m.Y H:i" }} | 
+            <strong>Тип:</strong> {{ post.get_post_type_display }} | 
+            <strong>Рейтинг:</strong> {{ post.rating }}
+        </div>
+        <div class="post-content">
+            {{ post.preview|censor }}
+        </div>
+        {% if post.categories.all %}
+        <div class="post-categories">
+            <strong>Категории:</strong>
+            {% for category in post.categories.all %}
+                <span class="category-tag">{{ category.name }}</span>
+                {% if user.is_authenticated %}
+                    {% if category in user.subscribed_categories.all %}
+                        <form method="post" action="{% url 'news:unsubscribe_from_category' category.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="unsubscribe-btn" title="Отписаться от {{ category.name }}">Отписаться</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'news:subscribe_to_category' category.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="subscribe-btn" title="Подписаться на {{ category.name }}">Подписаться</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% load group_tags %}
+        {% if user.is_authenticated and user|has_group:'authors' and post.author.user == user %}
+            <div class="post-actions">
+                {% if post.post_type == 'news' %}
+                    <a href="{% url 'news:news_edit' post.pk %}" class="edit-btn">Редактировать</a>
+                    <a href="{% url 'news:news_delete' post.pk %}" class="delete-btn">Удалить</a>
+                {% elif post.post_type == 'article' %}
+                    <a href="{% url 'news:article_edit' post.pk %}" class="edit-btn">Редактировать</a>
+                    <a href="{% url 'news:article_delete' post.pk %}" class="delete-btn">Удалить</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    {% endcache %}
+    {% endfor %}
+    
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" class="page-link">Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="page-link">Предыдущая</a>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <span class="current-page">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="page-link">Следующая</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">Последняя</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% else %}
+    <p>Новости пока не добавлены.</p>
+{% endif %}
+{% endblock %}
